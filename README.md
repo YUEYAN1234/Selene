@@ -4,7 +4,9 @@ Selene is a local, end-to-end protein design workbench. It combines **RFD4-Prote
 
 > **Status:** research software for local use. All numeric results come from real model runs; the repository does not contain demo data or model weights.
 
-![Selene](frontend/selene.svg)
+<p align="center">
+  <img src="docs/selene-home.jpg" alt="Selene home page" width="780">
+</p>
 
 ## Features
 

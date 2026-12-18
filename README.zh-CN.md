@@ -1,5 +1,9 @@
 # Selene 蛋白质设计平台
 
+<p align="center">
+  <img src="docs/selene-home.jpg" alt="Selene 主页" width="780">
+</p>
+
 本地可运行的完整蛋白质设计平台，整合：
 
 - **RFD4-Proteina**：根据底物与热点原子从头生成结合蛋白

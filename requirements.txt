@@ -1,0 +1,18 @@
+# Core web application
+fastapi
+uvicorn
+python-multipart
+pydantic
+
+# Chemistry / structural biology
+gemmi
+rdkit
+numpy
+scipy
+PyYAML
+biopython
+
+# Small-molecule docking preparation (AutoDock Vina)
+meeko
+
+# For an exact reproduction of the tested environment, see requirements-lock.txt

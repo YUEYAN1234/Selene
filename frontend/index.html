@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06101d">
+<title>Selene · 蛋白质设计平台</title>
+<link rel="icon" href="/static/selene.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="/static/alpine.webp">
+<link rel="stylesheet" href="/static/styles.css?v=20261216fade1">
+<script defer src="/static/sky.js?v=20261216snow3"></script>
+<script defer src="/static/vendor/3Dmol-min.js"></script>
+<script defer src="/static/viewer.js?v=20261216progress1"></script>
+<script defer src="/static/modal.js?v=20261216progress1"></script>
+<script defer src="/static/app.js?v=20261217health2"></script>
+<script defer src="/static/preview.js?v=20261216progress1"></script>
+</head>
+<body id="home">
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true">
+  <symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1.9 6.6M3 5v6h6M12 7.5V12l3.2 2"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3.5 7.3 12 12l8.5-4.7M12 12v10M7.5 4.5l9 5"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.8 8M3 4v6h6"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M8 7.3C4.4 8.1 2 9.9 2 12c0 2.8 4.5 5 10 5s10-2.2 10-5c0-2-2.3-3.7-5.8-4.6M9 14l3 3-3 3"/><path d="M12 4v6"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M6 18H5A4.5 4.5 0 0 1 5 9a7 7 0 0 1 13.5-.6A5 5 0 0 1 19 18h-1M12 21V11m-4 4 4-4 4 4"/></symbol>
+  <symbol id="molecule" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3.5"/><circle cx="17" cy="5" r="2.8"/><circle cx="17" cy="19" r="2.8"/><path d="m9 10 5.5-3.5M9 14l5.5 3.5"/></symbol>
+  <symbol id="dna" viewBox="0 0 24 24"><path d="M4 3c0 11 16 7 16 18M20 3C20 14 4 10 4 21M5 6h14M5 18h14M9 9h6M9 15h6"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M3 12h18"/></symbol>
+  <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+  <symbol id="move" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M5 9l-3 3 3 3m14-6 3 3-3 3M9 5l3-3 3 3M9 19l3 3 3-3"/></symbol>
+  <symbol id="pointer" viewBox="0 0 24 24"><path d="m4 3 6 17 2.6-7.4L20 10z"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  <symbol id="forward" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3M9.5 9.5h5v5h-5z"/></symbol>
+</svg>
+<div class="alpine" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="#home" aria-label="Selene 首页">
+      <img src="/static/selene.svg" class="logo" width="35" height="35" alt="">
+      <span class="brand-title">Selene</span>
+    </a>
+    <div class="top-actions">
+      <span class="status" role="status"><span class="status-dot" id="serverStatus"></span><span id="serverStatusText">服务检查中</span></span>
+      <button class="sky-toggle" id="skyToggle" aria-label="暂停飘雪动画" title="暂停飘雪动画">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path class="pause" d="M8 5.5v13M16 5.5v13" stroke-width="3"/>
+          <path class="play" d="M6.5 4 19 12 6.5 20Z" stroke="none" fill="currentColor"/>
+        </svg>
+      </button>
+      <div class="history">
+        <svg class="icon" aria-hidden="true"><use href="#history"/></svg>
+        <select id="historySelect" aria-label="历史任务"><option value="">历史任务</option></select>
+        <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+      </div>
+      <a href="#workbench" class="workspace-link" id="workspaceLink">
+        <span>进入工作台</span>
+        <svg class="icon" aria-hidden="true"><use href="#forward"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<section class="sky" id="sky" aria-labelledby="skyTitle">
+  <h1 id="skyTitle"><strong>Selene</strong><span>蛋白质设计平台</span></h1>
+  <a class="sky-down" href="#workbench" aria-label="向下进入工作台">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
+  </a>
+</section>
+
+<main class="container app-shell" id="workbench" tabindex="-1">
+  <nav class="stepper" id="stepper" aria-label="设计流程">
+    <button class="step active" data-step="1" aria-current="step"><span>1</span><b>上传底物</b><small>导入与 3D 查看</small></button>
+    <button class="step" data-step="2"><span>2</span><b>选择热点</b><small>点选原子</small></button>
+    <button class="step" data-step="3"><span>3</span><b>生成设置</b><small>长度与条数</small></button>
+    <button class="step" data-step="4"><span>4</span><b>生成与复折叠</b><small>实时进度</small></button>
+    <button class="step" data-step="5"><span>5</span><b>结果筛选</b><small>评价指标</small></button>
+    <button class="step" data-step="6"><span>6</span><b>对接验证</b><small>结合能筛选</small></button>
+  </nav>
+
+  <section class="workspace">
+    <section class="panel viewer-panel" aria-labelledby="viewerTitle">
+      <div class="panel-head">
+        <h2 id="viewerTitle"><svg class="icon" aria-hidden="true"><use href="#cube"/></svg>底物分子结构</h2>
+        <div class="viewer-tools">
+          <button class="btn tiny" id="btnResetView"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>重置视角</button>
+          <button class="btn tiny" id="btnToggleSpin" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#rotate"/></svg><span>自动旋转</span></button>
+          <button class="btn tiny" id="btnTogglePicking" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#target"/></svg>热点点选<span class="switch"></span></button>
+        </div>
+      </div>
+      <div class="viewer-wrap">
+        <div id="viewer" class="viewer" tabindex="0" aria-label="底物三维模型" aria-describedby="viewerSubtitle"></div>
+        <select id="uploadStyle" class="style-picker" aria-label="底物显示方式" hidden>
+          <option value="ribbon">带状</option><option value="ball">球棍</option><option value="line">线框</option>
+        </select>
+        <div class="preview" id="preview" aria-hidden="true">
+          <canvas id="moleculeArt"></canvas>
+          <svg viewBox="0 0 64 64" class="axes">
+            <g stroke-width="1.6" fill="none">
+              <path d="M26 36V11" stroke="#52dabe"/><path d="m26 36 24 8" stroke="#fb7c93"/><path d="m26 36-16 14" stroke="#81aaff"/>
+            </g>
+            <circle cx="26" cy="36" r="2.2" fill="#c4d7ff"/>
+            <text x="23" y="9" fill="#52dabe">Y</text><text x="52" y="49" fill="#fb7c93">X</text><text x="3" y="58" fill="#81aaff">Z</text>
+          </svg>
+        </div>
+        <div class="viewer-hint" id="viewerHint">当前为示意模型，上传后显示底物结构</div>
+        <div class="atom-tooltip hidden" id="atomTooltip"></div>
+        <div class="viewer-legend" id="viewerLegend"></div>
+      </div>
+      <div class="viewer-footer">
+        <div class="gestures" id="viewerSubtitle">
+          <span><svg class="icon" aria-hidden="true"><use href="#rotate"/></svg>拖拽旋转</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#mouse"/></svg>滚轮缩放</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#move"/></svg>右键平移</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#pointer"/></svg>悬停查看原子</span>
+        </div>
+        <div class="info-chips" id="uploadSummary"></div>
+        <div class="hotspot-list" id="hotspotList"></div>
+      </div>
+    </section>
+
+    <aside class="panel control-panel">
+      <div id="step1" class="step-pane active">
+        <h3 data-step-label="STEP 01"><svg class="icon" aria-hidden="true"><use href="#cloud"/></svg>上传底物分子</h3>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" aria-label="点击或拖入底物分子文件" accept=".sdf,.mol,.mol2,.smi,.smiles,.pdb,.ent,.cif,.mmcif,.txt">
+          <img src="/static/folder.svg" class="drop-icon" alt="" width="120" height="84">
+          <b>拖拽文件至此，或<span>点击上传</span></b>
+          <small>文件将自动解析并转换为 RFD4 输入</small>
+        </div>
+        <div class="formats">
+          <div><svg class="icon" aria-hidden="true"><use href="#molecule"/></svg>小分子</div>
+          <div class="extensions"><span>SDF</span><span>MOL</span><span>MOL2</span><span>SMILES</span></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#dna"/></svg>生物大分子</div>
+          <div class="extensions"><span>PDB</span><span>mmCIF</span></div>
+        </div>
+        <div class="divider"><span>或输入 SMILES</span></div>
+        <div class="smiles-entry">
+          <div class="smiles-field">
+            <svg class="icon" aria-hidden="true"><use href="#code"/></svg>
+            <input type="text" id="smilesInput" aria-label="SMILES" placeholder="例如：CC(=O)Oc1ccccc1C(=O)O" spellcheck="false">
+          </div>
+          <button class="btn primary wide" id="btnUploadSmiles"><svg class="icon" aria-hidden="true"><use href="#scan"/></svg>解析分子</button>
+        </div>
+        <div class="upload-result" id="uploadResult" role="status"></div>
+        <button class="btn primary wide hidden" id="btnToStep2">下一步 · 选择热点原子<svg class="icon" aria-hidden="true"><use href="#forward"/></svg></button>
+      </div>
+
+      <div id="step2" class="step-pane">
+        <h3 data-step-label="STEP 02"><svg class="icon" aria-hidden="true"><use href="#target"/></svg>选择结合热点区域</h3>
+        <p class="muted small">开启“热点点选”后，在 3D 结构中点击目标原子。所选原子将作为 RFD4 的 C_HOT 条件。</p>
+        <button class="btn primary wide" id="btnEnablePick2">开启 / 关闭原子点选</button>
+        <div class="hotspot-panel" id="hotspotPanel"></div>
+        <div class="row gap">
+          <button class="btn" id="btnBackTo1"><svg class="icon back-arrow" aria-hidden="true"><use href="#forward"/></svg>上一步</button>
+          <button class="btn primary" id="btnToStep3">下一步 · 设置参数<svg class="icon" aria-hidden="true"><use href="#forward"/></svg></button>
+        </div>
+      </div>
+
+      <div id="step3" class="step-pane">
+        <h3 data-step-label="STEP 03"><svg class="icon" aria-hidden="true"><use href="#sliders"/></svg>生成参数</h3>
+        <div class="form-grid">
+          <label>最小氨基酸数<input type="number" id="lengthMin" value="60" min="10" max="600" required></label>
+          <label>最大氨基酸数<input type="number" id="lengthMax" value="100" min="10" max="600" required></label>
+          <label>生成蛋白条数<input type="number" id="numDesigns" value="2" min="1" max="50"></label>
+          <label>随机种子<input type="number" id="seedInput" value="42"></label>
+        </div>
+        <p class="muted small">长度范围 10–600 aa，最小值与最大值最多相差 200 aa。</p>
+        <div class="notice" id="designSummary"></div>
+        <div class="row gap">
+          <button class="btn" id="btnBackTo2"><svg class="icon back-arrow" aria-hidden="true"><use href="#forward"/></svg>上一步</button>
+          <button class="btn primary" id="btnStartDesign">开始生成</button>
+        </div>
+      </div>
+
+      <div id="step4" class="step-pane">
+        <h3 data-step-label="STEP 04"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg>生成与复折叠</h3>
+        <div class="progress-card">
+          <div class="progress-top"><span id="jobPhase" role="status">等待中</span><span id="jobPct">0%</span></div>
+          <div class="progress-bar" role="progressbar" aria-labelledby="jobPhase" aria-valuenow="0"><div id="jobProgressFill"></div></div>
+          <div class="progress-meta">
+            <span id="jobMessage">—</span>
+            <span id="jobEta"></span>
+          </div>
+          <div class="progress-sync" id="jobSync"></div>
+        </div>
+        <div class="job-meta" id="jobMeta"></div>
+        <button class="btn primary wide hidden" id="btnToResults">查看结果蛋白</button>
+      </div>
+
+      <div id="step5" class="step-pane">
+        <h3 data-step-label="STEP 05"><svg class="icon" aria-hidden="true"><use href="#filter"/></svg>结果蛋白筛选</h3>
+        <p class="muted small">点击“查看”可交互查看设计结构或复折叠结构；勾选候选蛋白进入分子对接。</p>
+        <div class="row gap wrap">
+          <select id="resultSort" aria-label="结果排序" class="ghost-select">
+            <option value="screen_score">默认综合排序</option>
+            <option value="binder_rmsd">Binder RMSD 升序</option>
+            <option value="rmsd">普通 RMSD 升序</option>
+            <option value="bsa">BSA 降序</option>
+            <option value="plddt">pLDDT 降序</option>
+            <option value="hotspot_min_distance">热点距离升序</option>
+          </select>
+          <button class="btn tiny" id="btnSelectTop">选择当前前 3</button>
+        </div>
+        <p class="muted small" id="selectionCount" role="status">已选择 0 / 20 个候选蛋白</p>
+        <div class="result-list" id="resultList"></div>
+        <div class="row gap">
+          <button class="btn primary" id="btnToDocking">进入对接验证</button>
+          <button class="btn" id="btnDownloadJob"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>下载全部结果</button>
+        </div>
+      </div>
+
+      <div id="step6" class="step-pane">
+        <h3 data-step-label="STEP 06"><svg class="icon" aria-hidden="true"><use href="#molecule"/></svg>分子对接验证</h3>
+        <p class="muted small">每批最多选择 20 个候选蛋白，提交原始底物或类似物：小分子使用 AutoDock Vina，核酸大分子（DNA/RNA）使用 LightDock（pyDockDNA）对接。</p>
+        <div class="dock-selected" id="dockSelected"></div>
+        <label class="file-line">对接配体文件（可选，不上传则使用原始底物）
+          <input type="file" id="dockFile" accept=".sdf,.mol,.mol2,.smi,.smiles,.pdb,.cif,.mmcif,.txt">
+        </label>
+        <div class="row">
+          <input type="text" id="dockSmiles" aria-label="类似物 SMILES" placeholder="或输入类似物 SMILES">
+        </div>
+        <div class="form-grid">
+          <label>对接充分度<input type="number" id="exhaustiveness" value="8" min="1" max="32"></label>
+          <label>&nbsp;<button class="btn primary wide" id="btnStartDock">开始对接</button></label>
+        </div>
+        <div class="progress-card" id="dockProgressCard" style="display:none">
+          <div class="progress-top"><span id="dockPhase" role="status">—</span><span id="dockPct">0%</span></div>
+          <div class="progress-bar" role="progressbar" aria-labelledby="dockPhase" aria-valuenow="0"><div id="dockProgressFill"></div></div>
+          <div class="progress-meta"><span id="dockMessage">—</span></div>
+          <div class="progress-sync" id="dockSync"></div>
+        </div>
+        <div class="dock-results" id="dockResults"></div>
+      </div>
+    </aside>
+  </section>
+  <footer class="engines"><svg class="icon" aria-hidden="true"><use href="#cpu"/></svg>RFD4-Proteina <i></i> OpenFold3 <i></i> AutoDock Vina</footer>
+</main>
+
+<dialog class="modal" id="structureModal" aria-labelledby="modalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle">结构查看</h3>
+        <p class="muted small" id="modalSubtitle"></p>
+      </div>
+      <div class="viewer-tools">
+        <button class="btn tiny" id="modalToggleDesign">设计结构</button>
+        <button class="btn tiny" id="modalToggleRefold">复折叠结构</button>
+        <button class="btn tiny" id="modalTogglePoses">对接构象</button>
+        <button class="btn tiny" id="modalReset">重置视角</button>
+        <button class="btn tiny danger" id="modalClose" autofocus>关闭</button>
+      </div>
+    </div>
+    <div class="modal-viewer-wrap">
+      <div class="model-stage">
+        <div id="modalViewer" class="viewer" tabindex="0" aria-label="结果三维模型" aria-describedby="modalGestures"></div>
+        <select id="modalStyle" class="style-picker" aria-label="结果显示方式">
+          <option value="ribbon">带状</option><option value="ball">球棍</option><option value="line">线框</option>
+        </select>
+        <div class="viewer-legend" id="modalLegend"></div>
+        <div class="atom-tooltip hidden" id="modalTooltip"></div>
+        <div class="model-message" id="modelMessage" role="status"></div>
+        <button class="btn tiny" id="modalSpin" aria-label="自动旋转" title="自动旋转" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#rotate"/></svg>
+        </button>
+        <div class="model-caption">
+          <span id="modalGestures">拖动旋转 · 滚轮缩放 · 右键平移 · 点选残基</span>
+          <button id="clearSelection" class="btn tiny" hidden></button>
+        </div>
+      </div>
+      <div class="modal-side" id="modalSide"></div>
+    </div>
+  </div>
+</dialog>
+
+</body>
+</html>

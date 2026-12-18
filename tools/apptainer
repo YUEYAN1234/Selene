@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+import os, sys, glob
+
+ROOTFS = "/home/yy/RF4_newdesign/.cache/of3_rootfs"
+HOSTLIB = "/usr/lib/x86_64-linux-gnu"
+
+def main():
+    args = sys.argv[1:]
+    envs = {}
+    binds = []
+    i = 0
+    cmd_sub = None
+    while i < len(args):
+        a = args[i]
+        if a in ("run", "exec") and cmd_sub is None:
+            cmd_sub = a; i += 1; continue
+        if a == "--nv":
+            i += 1; continue
+        if a == "--env" and i + 1 < len(args):
+            kv = args[i+1]
+            if "=" in kv:
+                k, v = kv.split("=", 1); envs[k] = v
+            i += 2; continue
+        if a == "--bind" and i + 1 < len(args):
+            binds.append(args[i+1]); i += 2; continue
+        if a.startswith("--bind="):
+            binds.append(a.split("=", 1)[1]); i += 1; continue
+        if a.startswith("--env="):
+            kv = a.split("=", 1)[1]
+            if "=" in kv:
+                k, v = kv.split("=", 1); envs[k] = v
+            i += 1; continue
+        if a in ("--containall", "--cleanenv", "--ro", "--writable-tmpfs"):
+            i += 1; continue
+        # image is first non-option after subcommand
+        if a.startswith("-"):
+            # unknown option: skip option and maybe its value? assume flag
+            i += 1; continue
+        # first positional = image, rest = command
+        break
+    if i >= len(args):
+        sys.stderr.write("apptainer wrapper: no command\n"); sys.exit(2)
+    image = args[i]
+    cmd = args[i+1:]
+    if not cmd:
+        sys.stderr.write("apptainer wrapper: no command after image\n"); sys.exit(2)
+    bargs = ["bwrap",
+             "--ro-bind", ROOTFS, "/",
+             "--dev-bind", "/dev", "/dev",
+             "--proc", "/proc",
+             "--ro-bind", "/sys", "/sys",
+             "--tmpfs", "/tmp",
+             "--ro-bind", "/home", "/home",
+             "--bind", "/home/yy/RF4_newdesign", "/home/yy/RF4_newdesign",
+             "--bind", "/home/yy/selene/protein-platform/data", "/home/yy/selene/protein-platform/data",
+             "--ro-bind", "/run", "/run"]
+    # expose host nvidia driver libs
+    pats = ["libcuda*", "libnvidia*", "libcudadebugger*", "libnvcuvid*", "libnvidia-ml*"]
+    seen = set()
+    for pat in pats:
+        for p in glob.glob(os.path.join(HOSTLIB, pat)):
+            if p in seen:
+                continue
+            seen.add(p)
+            if os.path.exists(p) and not os.path.isdir(p):
+                bargs += ["--ro-bind", p, p]
+    # bind /usr/bin/nvidia-smi if exists
+    for p in ["/usr/bin/nvidia-smi", "/usr/bin/nvidia-debugdump"]:
+        if os.path.exists(p):
+            bargs += ["--ro-bind", p, p]
+    bargs += ["--clearenv",
+              "--setenv", "PATH", "/alphafold3_venv/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+              "--setenv", "LD_LIBRARY_PATH", "/usr/local/cuda/lib64:/usr/local/lib:/usr/lib/x86_64-linux-gnu",
+              "--setenv", "HOME", "/tmp",
+              "--setenv", "LANG", "C.UTF-8",
+              "--setenv", "AF3_SKIP_AUTOTUNE", "1"]
+    for k, v in envs.items():
+        bargs += ["--setenv", k, v]
+    # pass through some env like AF3_MODEL_DIR if set
+    for k in ["AF3_MODEL_DIR", "AF3_JAX_CACHE_DIR", "TMPDIR", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"]:
+        if k in os.environ and k not in envs:
+            bargs += ["--setenv", k, os.environ[k]]
+    bargs += ["--"] + cmd
+    os.execvp("bwrap", bargs)
+
+if __name__ == "__main__":
+    main()

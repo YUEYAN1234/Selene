@@ -1,0 +1,19 @@
+# Local environments
+.venv/
+.venv-dock/
+venv/
+
+# Runtime data and generated results
+data/
+*.zip
+*.log
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
